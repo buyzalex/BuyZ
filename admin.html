@@ -70,7 +70,14 @@ button.secondary{background:#e7eee3;color:var(--d)}button.danger{background:#a44
 <div><label>Product name</label><input id="pName" required></div>
 <div><label>Unique slug (e.g. football)</label><input id="pSlug" required pattern="[a-z0-9-]+"></div>
 <div><label>Price (EGP)</label><input id="pPrice" type="number" min="0" required></div>
-<div><label>Image path or full image URL</label><input id="pImage" placeholder="Assets/football-design.jpg"></div>
+<div>
+<label>Upload product picture</label>
+<input id="pImageFile" type="file" accept="image/*">
+<label>Current image path / URL (optional)</label>
+<input id="pImage" placeholder="Upload a picture above, or enter an existing image path">
+<img id="pImagePreview" class="hidden" alt="Product image preview" style="display:block;max-width:180px;max-height:180px;object-fit:contain;border:1px solid #e2e6dc;border-radius:10px;padding:5px;margin:5px 0 12px">
+<small class="muted">Choose a picture from your iPad or phone. It will upload to BuyZ storage when you save.</small>
+</div>
 </div>
 <label>Description</label><textarea id="pDescription"></textarea>
 <label><input id="pActive" type="checkbox" checked style="width:auto"> Active / visible in shop</label>
@@ -131,6 +138,28 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isActive=o=>ACTIVE_STATUSES.includes(o.status);
 const norm=s=>String(s??'').toLowerCase().trim();
+function showProductPreview(url){
+  const img=$('pImagePreview');
+  if(url){img.src=url;img.classList.remove('hidden');}
+  else{img.removeAttribute('src');img.classList.add('hidden');}
+}
+$('pImage').addEventListener('input',()=>showProductPreview($('pImage').value.trim()));
+$('pImageFile').addEventListener('change',()=>{
+  const file=$('pImageFile').files[0];
+  if(file)showProductPreview(URL.createObjectURL(file));
+  else showProductPreview($('pImage').value.trim());
+});
+async function uploadProductImage(file){
+  if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
+  if(file.size>50*1024*1024)throw new Error('The image is larger than the bucket limit of 50 MB.');
+  const safeName=file.name.toLowerCase().replace(/[^a-z0-9.-]+/g,'-').replace(/-+/g,'-');
+  const unique=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now());
+  const path='products/'+unique+'-'+safeName;
+  const {error}=await db.storage.from('buyz-products').upload(path,file,{contentType:file.type,upsert:false});
+  if(error)throw error;
+  const {data}=db.storage.from('buyz-products').getPublicUrl(path);
+  return data.publicUrl;
+}
 
 async function countOrders(statuses){
   let q=db.from('orders').select('id',{count:'exact',head:true});
@@ -223,7 +252,7 @@ $('productsList').onclick=async e=>{
   const p=$('productsList')._items.find(x=>x.id===id);
   if(e.target.dataset.edit){
     $('productId').value=p.id;$('pName').value=p.name;$('pSlug').value=p.slug;$('pPrice').value=p.price;
-    $('pImage').value=p.image_url;$('pDescription').value=p.description;$('pActive').checked=p.active;
+    $('pImage').value=p.image_url;$('pImageFile').value='';showProductPreview(p.image_url);$('pDescription').value=p.description;$('pActive').checked=p.active;
     window.scrollTo(0,0);
   }else if(confirm('Delete this product?')){
     const {error}=await db.from('products').delete().eq('id',id);
@@ -232,14 +261,30 @@ $('productsList').onclick=async e=>{
 };
 $('productForm').onsubmit=async e=>{
   e.preventDefault();
-  const p={name:$('pName').value.trim(),slug:$('pSlug').value.trim(),price:Number($('pPrice').value),
-    image_url:$('pImage').value.trim(),description:$('pDescription').value.trim(),active:$('pActive').checked};
-  let q=$('productId').value?db.from('products').update(p).eq('id',$('productId').value):db.from('products').insert(p);
-  const {error}=await q;
-  if(error)msg('productMsg',error.message);
-  else{msg('productMsg','Saved.',true);$('productForm').reset();$('productId').value='';loadProducts();}
+  const saveButton=$('productForm').querySelector('button[type="submit"]');
+  saveButton.disabled=true;
+  try{
+    let imageUrl=$('pImage').value.trim();
+    const imageFile=$('pImageFile').files[0];
+    if(imageFile){
+      msg('productMsg','Uploading picture…',true);
+      imageUrl=await uploadProductImage(imageFile);
+      $('pImage').value=imageUrl;
+    }
+    const product={name:$('pName').value.trim(),slug:$('pSlug').value.trim(),price:Number($('pPrice').value),
+      image_url:imageUrl,description:$('pDescription').value.trim(),active:$('pActive').checked};
+    const query=$('productId').value
+      ?db.from('products').update(product).eq('id',$('productId').value)
+      :db.from('products').insert(product);
+    const {error}=await query;
+    if(error)throw error;
+    msg('productMsg','Product saved successfully.',true);
+    $('productForm').reset();$('productId').value='';showProductPreview('');
+    await loadProducts();
+  }catch(error){msg('productMsg',error.message||'Could not save product.');}
+  finally{saveButton.disabled=false;}
 };
-$('clearProduct').onclick=()=>{$('productForm').reset();$('productId').value='';};
+$('clearProduct').onclick=()=>{$('productForm').reset();$('productId').value='';showProductPreview('');};
 
 async function loadSettings(){
   const {data,error}=await db.from('store_settings').select('*').eq('id',1).single();
