@@ -1,27 +1,262 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>buyZ Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><style>
-:root{--g:#456b52;--d:#243d2e;--bg:#f7f4e9;--line:#e2e6dc;--muted:#657267}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#253229;font:15px Arial,sans-serif}.wrap{max-width:1100px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}h1,h2{color:var(--d)}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}.hidden{display:none!important}input,textarea,select{width:100%;padding:11px;border:1px solid #ccd5ca;border-radius:9px;font:inherit;margin:5px 0 12px}button,.btn{background:var(--g);color:white;border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}button.secondary{background:#e7eee3;color:var(--d)}button.danger{background:#a44b3f}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button.active{background:var(--d)}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.order,.product{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;overflow-wrap:anywhere}.muted{color:var(--muted)}.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status select{max-width:180px;margin:0}.table{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.error{color:#a33e32;white-space:pre-wrap}.ok{color:#24633a}@media(max-width:600px){.row{grid-template-columns:1fr}.wrap{padding:14px}}
-</style></head><body><div class="wrap"><header><div><h1>buyZ Admin</h1><p class="muted">Private shop management</p></div><button id="logout" class="secondary hidden">Log out</button></header>
-<section id="login" class="panel"><h2>Admin login</h2><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Log in</button><p id="loginMsg" class="error"></p></section>
-<section id="app" class="hidden"><div class="tabs"><button data-tab="orders" class="active">Orders</button><button data-tab="products">Products</button><button data-tab="settings">Store settings</button></div>
-<div id="ordersTab" class="panel"><div class="table"><h2>Orders</h2><button id="refreshOrders" class="secondary">Refresh</button></div><div id="ordersList" class="muted">Loading orders…</div></div>
-<div id="productsTab" class="panel hidden"><h2>Products</h2><form id="productForm"><input id="productId" type="hidden"><div class="row"><div><label>Product name</label><input id="pName" required></div><div><label>Unique slug (e.g. football)</label><input id="pSlug" required pattern="[a-z0-9-]+"></div><div><label>Price (EGP)</label><input id="pPrice" type="number" min="0" required></div><div><label>Image path or full image URL</label><input id="pImage" placeholder="Assets/football-design.jpg"></div></div><label>Description</label><textarea id="pDescription"></textarea><label><input id="pActive" type="checkbox" checked style="width:auto"> Active / visible in shop</label><button type="submit">Save product</button><button type="button" id="clearProduct" class="secondary">Clear</button><p id="productMsg" class="error"></p></form><div id="productsList"></div></div>
-<div id="settingsTab" class="panel hidden"><h2>Store settings</h2><form id="settingsForm"><div class="row"><div><label>Delivery fee (EGP)</label><input id="deliveryFee" type="number" min="0"></div><div><label>Ready-made price (EGP)</label><input id="readyPrice" type="number" min="0"></div><div><label>Custom price (EGP)</label><input id="customPrice" type="number" min="0"></div></div><label>Preparation message</label><input id="preparation"><label>Announcement</label><textarea id="announcement"></textarea><label>Offer text</label><textarea id="offerText"></textarea><label><input id="offerActive" type="checkbox" style="width:auto"> Show offer on shop</label><button type="submit">Save settings</button><p id="settingsMsg"></p></form></div></section></div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>buyZ Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+:root{--g:#456b52;--d:#243d2e;--bg:#f7f4e9;--line:#e2e6dc;--muted:#657267}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#253229;font:15px Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1,h2{color:var(--d)}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+.hidden{display:none!important}input,textarea,select{width:100%;padding:11px;border:1px solid #ccd5ca;border-radius:9px;font:inherit;margin:5px 0 12px}
+button,.btn{background:var(--g);color:white;border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}
+button.secondary{background:#e7eee3;color:var(--d)}button.danger{background:#a44b3f}
+.tabs,.order-tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button.active,.order-tabs button.active{background:var(--d)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:#f5f7f1;border:1px solid var(--line);border-radius:12px;padding:13px}
+.stat strong{display:block;font-size:25px;color:var(--d);margin-top:5px}
+.order,.product{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+.muted{color:var(--muted)}.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status select{max-width:190px;margin:0}.table{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.error{color:#a33e32;white-space:pre-wrap}.ok{color:#24633a}
+.order-search{margin-top:10px}.order-tabs{margin:12px 0}
+@media(max-width:650px){.row{grid-template-columns:1fr}.wrap{padding:14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.status select{max-width:none;flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>buyZ Admin</h1><p class="muted">Private shop management</p></div><button id="logout" class="secondary hidden">Log out</button></header>
+
+<section id="login" class="panel">
+<h2>Admin login</h2><label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Log in</button><p id="loginMsg" class="error"></p>
+</section>
+
+<section id="app" class="hidden">
+<div class="tabs">
+<button data-tab="orders" class="active">Orders</button>
+<button data-tab="products">Products</button>
+<button data-tab="settings">Store settings</button>
+</div>
+
+<div id="ordersTab" class="panel">
+<div class="table"><h2>Order overview</h2><button id="refreshOrders" class="secondary">Refresh</button></div>
+<div class="stats">
+<div class="stat"><span class="muted">All orders</span><strong id="statTotal">—</strong></div>
+<div class="stat"><span class="muted">Active</span><strong id="statActive">—</strong></div>
+<div class="stat"><span class="muted">Completed</span><strong id="statCompleted">—</strong></div>
+<div class="stat"><span class="muted">Cancelled</span><strong id="statCancelled">—</strong></div>
+</div>
+<label for="orderSearch">Search by customer name or order number</label>
+<input id="orderSearch" class="order-search" type="search" placeholder="Type a name or order number…">
+<div class="order-tabs">
+<button data-order-view="active" class="active">Active orders</button>
+<button data-order-view="completed" class="secondary">Completed</button>
+<button data-order-view="cancelled" class="secondary">Cancelled</button>
+</div>
+<p id="ordersNote" class="muted">Active orders: New, Confirmed, Preparing and Ready.</p>
+<div id="ordersList" class="muted">Loading orders…</div>
+</div>
+
+<div id="productsTab" class="panel hidden">
+<h2>Products</h2>
+<form id="productForm"><input id="productId" type="hidden">
+<div class="row">
+<div><label>Product name</label><input id="pName" required></div>
+<div><label>Unique slug (e.g. football)</label><input id="pSlug" required pattern="[a-z0-9-]+"></div>
+<div><label>Price (EGP)</label><input id="pPrice" type="number" min="0" required></div>
+<div><label>Image path or full image URL</label><input id="pImage" placeholder="Assets/football-design.jpg"></div>
+</div>
+<label>Description</label><textarea id="pDescription"></textarea>
+<label><input id="pActive" type="checkbox" checked style="width:auto"> Active / visible in shop</label>
+<button type="submit">Save product</button><button type="button" id="clearProduct" class="secondary">Clear</button>
+<p id="productMsg" class="error"></p></form><div id="productsList"></div>
+</div>
+
+<div id="settingsTab" class="panel hidden">
+<h2>Store settings</h2>
+<form id="settingsForm"><div class="row">
+<div><label>Delivery fee (EGP)</label><input id="deliveryFee" type="number" min="0"></div>
+<div><label>Ready-made price (EGP)</label><input id="readyPrice" type="number" min="0"></div>
+<div><label>Custom price (EGP)</label><input id="customPrice" type="number" min="0"></div>
+</div>
+<label>Preparation message</label><input id="preparation">
+<label>Announcement</label><textarea id="announcement"></textarea>
+<label>Offer text</label><textarea id="offerText"></textarea>
+<label><input id="offerActive" type="checkbox" style="width:auto"> Show offer on shop</label>
+<button type="submit">Save settings</button><p id="settingsMsg"></p>
+</form></div>
+</section>
+</div>
+
 <script>
-const $=id=>document.getElementById(id);let db=window.buyzSupabase;
-function msg(id,t,ok=false){$(id).textContent=t;$(id).className=ok?'ok':'error'}
+const $=id=>document.getElementById(id);
+let db=window.buyzSupabase;
+let allOrders=[];
+let orderView='active';
+const ACTIVE_STATUSES=['New','Confirmed','Preparing','Ready'];
+
+function msg(id,t,ok=false){$(id).textContent=t;$(id).className=ok?'ok':'error';}
 if(!db){msg('loginMsg','Connection is not configured. Complete supabase-config.js first.');$('loginBtn').disabled=true;}
-$('loginBtn').onclick=async()=>{msg('loginMsg','');const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){msg('loginMsg',error.message);return;}await start();};
-$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
-async function start(){const {data:{user}}=await db.auth.getUser();if(!user)return;const {data:admin,error}=await db.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!admin){msg('loginMsg','This account does not have BuyZ admin permission.');await db.auth.signOut();return;}$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');await Promise.all([loadOrders(),loadProducts(),loadSettings()]);}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['orders','products','settings'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==b.dataset.tab));});
+
+$('loginBtn').onclick=async()=>{
+  msg('loginMsg','');
+  const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});
+  if(error){msg('loginMsg',error.message);return;}
+  await start();
+};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
+
+async function start(){
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return;
+  const {data:admin,error}=await db.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
+  if(error||!admin){msg('loginMsg','This account does not have BuyZ admin permission.');await db.auth.signOut();return;}
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('logout').classList.remove('hidden');
+  await Promise.all([loadOrders(),loadProducts(),loadSettings()]);
+}
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+  ['orders','products','settings'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==b.dataset.tab));
+});
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function loadOrders(){const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false}).limit(100);if(error){$('ordersList').textContent=error.message;return;}if(!data.length){$('ordersList').textContent='No orders yet.';return;}$('ordersList').innerHTML=data.map(o=>`<article class="order"><div class="table"><strong>Order #${o.order_number} · ${esc(o.customer_name)}</strong><strong>${Number(o.total).toLocaleString()} EGP</strong></div><p class="muted">${new Date(o.created_at).toLocaleString()}</p><p><b>Phone:</b> ${esc(o.phone)} · <b>Instagram:</b> ${esc(o.instagram)} ${o.tiktok?`· <b>TikTok:</b> ${esc(o.tiktok)}`:''}</p><p><b>Handover:</b> ${esc(o.fulfilment)} · <b>Areas:</b> ${esc((o.areas||[]).join(', ')||'Private collection')}</p><p><b>Payment:</b> ${esc(o.payment_method)} · <b>Total:</b> ${o.subtotal} + ${o.delivery_fee} delivery</p><p><b>Items:</b> ${esc(JSON.stringify(o.items))}</p><div class="status"><label>Status</label><select data-status="${o.id}">${['New','Confirmed','Preparing','Ready','Completed','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select><button data-save-status="${o.id}">Save status</button></div></article>`).join('');}
-$('refreshOrders').onclick=loadOrders;$('ordersList').addEventListener('click',async e=>{const id=e.target.dataset.saveStatus;if(!id)return;const status=document.querySelector(`[data-status="${id}"]`).value;const {error}=await db.from('orders').update({status}).eq('id',id);if(error)alert(error.message);else await loadOrders();});
-async function loadProducts(){const {data,error}=await db.from('products').select('*').order('sort_order');if(error){$('productsList').textContent=error.message;return;}$('productsList').innerHTML=data.map(p=>`<article class="product table"><div><b>${esc(p.name)}</b> · ${p.price} EGP <span class="muted">${p.active?'Active':'Hidden'}</span><br><small>${esc(p.slug)} · ${esc(p.image_url)}</small></div><div><button class="secondary" data-edit="${p.id}">Edit</button> <button class="danger" data-delete="${p.id}">Delete</button></div></article>`).join('');$('productsList')._items=data;}
-$('productsList').onclick=async e=>{const id=e.target.dataset.edit||e.target.dataset.delete;if(!id)return;const p=$('productsList')._items.find(x=>x.id===id);if(e.target.dataset.edit){$('productId').value=p.id;$('pName').value=p.name;$('pSlug').value=p.slug;$('pPrice').value=p.price;$('pImage').value=p.image_url;$('pDescription').value=p.description;$('pActive').checked=p.active;window.scrollTo(0,0);}else if(confirm('Delete this product?')){const {error}=await db.from('products').delete().eq('id',id);if(error)msg('productMsg',error.message);else loadProducts();}};
-$('productForm').onsubmit=async e=>{e.preventDefault();const p={name:$('pName').value.trim(),slug:$('pSlug').value.trim(),price:Number($('pPrice').value),image_url:$('pImage').value.trim(),description:$('pDescription').value.trim(),active:$('pActive').checked};let q=$('productId').value?db.from('products').update(p).eq('id',$('productId').value):db.from('products').insert(p);const {error}=await q;if(error)msg('productMsg',error.message);else{msg('productMsg','Saved.',true);$('productForm').reset();$('productId').value='';loadProducts();}};
-$('clearProduct').onclick=()=>$('productForm').reset();
-async function loadSettings(){const {data,error}=await db.from('store_settings').select('*').eq('id',1).single();if(error){msg('settingsMsg',error.message);return;}$('deliveryFee').value=data.delivery_fee;$('readyPrice').value=data.ready_price;$('customPrice').value=data.custom_price;$('preparation').value=data.preparation_text;$('announcement').value=data.announcement;$('offerText').value=data.offer_text;$('offerActive').checked=data.offer_active;}
-$('settingsForm').onsubmit=async e=>{e.preventDefault();const patch={delivery_fee:Number($('deliveryFee').value),ready_price:Number($('readyPrice').value),custom_price:Number($('customPrice').value),preparation_text:$('preparation').value,announcement:$('announcement').value,offer_text:$('offerText').value,offer_active:$('offerActive').checked};const {error}=await db.from('store_settings').update(patch).eq('id',1);msg('settingsMsg',error?error.message:'Settings saved.',!error);};
-db?.auth.getSession().then(({data})=>{if(data.session)start()});
-</script></body></html>
+const isActive=o=>ACTIVE_STATUSES.includes(o.status);
+const norm=s=>String(s??'').toLowerCase().trim();
+
+async function countOrders(statuses){
+  let q=db.from('orders').select('id',{count:'exact',head:true});
+  if(statuses)q=q.in('status',statuses);
+  const {count,error}=await q;
+  if(error)throw error;
+  return count||0;
+}
+
+async function loadOrders(){
+  $('ordersList').textContent='Loading orders…';
+  try{
+    const [total,active,completed,cancelled,result]=await Promise.all([
+      countOrders(null),countOrders(ACTIVE_STATUSES),countOrders(['Completed']),countOrders(['Cancelled']),
+      db.from('orders').select('*').order('created_at',{ascending:false}).limit(500)
+    ]);
+    if(result.error)throw result.error;
+    $('statTotal').textContent=total;
+    $('statActive').textContent=active;
+    $('statCompleted').textContent=completed;
+    $('statCancelled').textContent=cancelled;
+    allOrders=result.data||[];
+    renderOrders();
+  }catch(error){$('ordersList').textContent='Could not load orders: '+error.message;}
+}
+
+function renderOrders(){
+  const term=norm($('orderSearch').value);
+  let list=allOrders.filter(o=>{
+    const match=norm(o.customer_name).includes(term)||norm(o.order_number).includes(term);
+    if(!match)return false;
+    if(orderView==='active')return isActive(o);
+    if(orderView==='completed')return o.status==='Completed';
+    return o.status==='Cancelled';
+  });
+  $('ordersNote').textContent=orderView==='active'
+    ?'Active orders: New, Confirmed, Preparing and Ready.'
+    :orderView==='completed'?'Completed orders are archived here and remain saved.':'Cancelled orders are archived here and remain saved.';
+  if(!list.length){$('ordersList').textContent=term?'No matching orders in this section.':'No orders in this section.';return;}
+  $('ordersList').innerHTML=list.map(o=>`
+    <article class="order">
+      <div class="table"><strong>Order #${esc(o.order_number)} · ${esc(o.customer_name)}</strong><strong>${Number(o.total).toLocaleString()} EGP</strong></div>
+      <p class="muted">${o.created_at?new Date(o.created_at).toLocaleString():''}</p>
+      <p><b>Phone:</b> ${esc(o.phone)} · <b>Instagram:</b> ${esc(o.instagram)} ${o.tiktok?`· <b>TikTok:</b> ${esc(o.tiktok)}`:''}</p>
+      <p><b>Handover:</b> ${esc(o.fulfilment)} · <b>Areas:</b> ${esc((o.areas||[]).join(', ')||'Private collection')}</p>
+      <p><b>Payment:</b> ${esc(o.payment_method)} · <b>Subtotal:</b> ${esc(o.subtotal)} · <b>Delivery:</b> ${esc(o.delivery_fee)}</p>
+      <p><b>Items:</b> ${esc(JSON.stringify(o.items))}</p>
+      <div class="status"><label for="status-${esc(o.id)}">Status</label>
+        <select id="status-${esc(o.id)}" data-status="${esc(o.id)}">
+          ${['New','Confirmed','Preparing','Ready','Completed','Cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+        <button data-save-status="${esc(o.id)}">Save status</button>
+      </div>
+    </article>`).join('');
+}
+
+document.querySelectorAll('[data-order-view]').forEach(b=>b.onclick=()=>{
+  orderView=b.dataset.orderView;
+  document.querySelectorAll('[data-order-view]').forEach(x=>{
+    x.classList.toggle('active',x===b);
+    x.classList.toggle('secondary',x!==b);
+  });
+  renderOrders();
+});
+$('orderSearch').addEventListener('input',renderOrders);
+$('refreshOrders').onclick=loadOrders;
+
+$('ordersList').addEventListener('click',async e=>{
+  const id=e.target.dataset.saveStatus;
+  if(!id)return;
+  const select=document.querySelector(`[data-status="${CSS.escape(id)}"]`);
+  if(!select)return;
+  const status=select.value;
+  e.target.disabled=true;
+  const {error}=await db.from('orders').update({status}).eq('id',id);
+  e.target.disabled=false;
+  if(error){alert(error.message);return;}
+  await loadOrders();
+});
+
+async function loadProducts(){
+  const {data,error}=await db.from('products').select('*').order('sort_order');
+  if(error){$('productsList').textContent=error.message;return;}
+  $('productsList').innerHTML=data.map(p=>`<article class="product table"><div><b>${esc(p.name)}</b> · ${p.price} EGP <span class="muted">${p.active?'Active':'Hidden'}</span><br><small>${esc(p.slug)} · ${esc(p.image_url)}</small></div><div><button class="secondary" data-edit="${p.id}">Edit</button> <button class="danger" data-delete="${p.id}">Delete</button></div></article>`).join('');
+  $('productsList')._items=data;
+}
+$('productsList').onclick=async e=>{
+  const id=e.target.dataset.edit||e.target.dataset.delete;
+  if(!id)return;
+  const p=$('productsList')._items.find(x=>x.id===id);
+  if(e.target.dataset.edit){
+    $('productId').value=p.id;$('pName').value=p.name;$('pSlug').value=p.slug;$('pPrice').value=p.price;
+    $('pImage').value=p.image_url;$('pDescription').value=p.description;$('pActive').checked=p.active;
+    window.scrollTo(0,0);
+  }else if(confirm('Delete this product?')){
+    const {error}=await db.from('products').delete().eq('id',id);
+    if(error)msg('productMsg',error.message);else loadProducts();
+  }
+};
+$('productForm').onsubmit=async e=>{
+  e.preventDefault();
+  const p={name:$('pName').value.trim(),slug:$('pSlug').value.trim(),price:Number($('pPrice').value),
+    image_url:$('pImage').value.trim(),description:$('pDescription').value.trim(),active:$('pActive').checked};
+  let q=$('productId').value?db.from('products').update(p).eq('id',$('productId').value):db.from('products').insert(p);
+  const {error}=await q;
+  if(error)msg('productMsg',error.message);
+  else{msg('productMsg','Saved.',true);$('productForm').reset();$('productId').value='';loadProducts();}
+};
+$('clearProduct').onclick=()=>{$('productForm').reset();$('productId').value='';};
+
+async function loadSettings(){
+  const {data,error}=await db.from('store_settings').select('*').eq('id',1).single();
+  if(error){msg('settingsMsg',error.message);return;}
+  $('deliveryFee').value=data.delivery_fee;$('readyPrice').value=data.ready_price;$('customPrice').value=data.custom_price;
+  $('preparation').value=data.preparation_text;$('announcement').value=data.announcement;$('offerText').value=data.offer_text;
+  $('offerActive').checked=data.offer_active;
+}
+$('settingsForm').onsubmit=async e=>{
+  e.preventDefault();
+  const patch={delivery_fee:Number($('deliveryFee').value),ready_price:Number($('readyPrice').value),
+    custom_price:Number($('customPrice').value),preparation_text:$('preparation').value,
+    announcement:$('announcement').value,offer_text:$('offerText').value,offer_active:$('offerActive').checked};
+  const {error}=await db.from('store_settings').update(patch).eq('id',1);
+  msg('settingsMsg',error?error.message:'Settings saved.',!error);
+};
+db?.auth.getSession().then(({data})=>{if(data.session)start();});
+</script>
+</body>
+</html>
