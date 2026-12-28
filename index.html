@@ -234,19 +234,100 @@ form.addEventListener('submit',async event=>{
 });
 async function loadPublicStore(){
  if(!window.buyzSupabase)return;
+
+ const fallbackImages={
+  'football':'Assets/football-design.jpg',
+  'basketball':'Assets/basketball-design.jpg',
+  'cars':'Assets/cars-design.jpg',
+  'cars-motors':'Assets/cars-design.jpg',
+  'tv':'Assets/tv-design.jpg',
+  'bridgerton':'Assets/bridgerton-design.jpg',
+  'aesthetic':'Assets/blue-aesthetic-design.jpg',
+  'funny':'Assets/funny-design.jpg',
+  'egypt':'Assets/egypt-design.jpg',
+  'gymnastics':'Assets/gymnastics-design.jpg'
+ };
+
  try{
   const [{data:products,error:pErr},{data:settings,error:sErr}]=await Promise.all([
-   window.buyzSupabase.from('products').select('slug,name,description,price,image_url,active,sort_order,category').eq('active',true).order('sort_order'),
-   window.buyzSupabase.from('store_settings').select('delivery_fee,ready_price,custom_price,preparation_text,announcement,offer_text,offer_active').eq('id',1).single()
+   window.buyzSupabase.from('products')
+    .select('slug,name,description,price,image_url,active,sort_order,category')
+    .eq('active',true).order('sort_order'),
+   window.buyzSupabase.from('store_settings')
+    .select('delivery_fee,ready_price,custom_price,preparation_text,announcement,offer_text,offer_active')
+    .eq('id',1).single()
   ]);
+
   if(pErr)throw pErr;
+
   if(products&&products.length){
-   document.getElementById('productGrid').innerHTML=products.map(p=>`<article class="product-card" data-id="${escapeHtml(p.slug)}" data-name="${escapeHtml(p.name)}" data-price="${Number(p.price)}" data-category="${escapeHtml(p.category||'Others')}"><img src="${escapeHtml(p.image_url||'')}" alt="${escapeHtml(p.name)} sticker sheet" onerror="this.style.display='none'"><div class="product-info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||'')}</p><div class="product-bottom"><span class="product-price">${money(Number(p.price))} / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>`).join('');
+   document.getElementById('productGrid').innerHTML=products.map(p=>{
+    const slug=String(p.slug||'').toLowerCase();
+    let imageUrl=String(p.image_url||'').trim();
+
+    if(imageUrl&&!/^https?:\/\//i.test(imageUrl)){
+     imageUrl=window.buyzSupabase.storage
+      .from('buyz-products').getPublicUrl(imageUrl).data.publicUrl;
+    }
+
+    const fallback=fallbackImages[slug]||'';
+
+    return `
+     <article class="product-card"
+      data-id="${escapeHtml(p.slug)}"
+      data-name="${escapeHtml(p.name)}"
+      data-price="${Number(p.price)}"
+      data-category="${escapeHtml(p.category||'Others')}">
+
+      <img
+       src="${escapeHtml(imageUrl||fallback||'')}"
+       data-fallback="${escapeHtml(fallback)}"
+       alt="${escapeHtml(p.name)} sticker sheet"
+       loading="lazy"
+       onerror="
+        if(this.dataset.fallback && this.src!==new URL(this.dataset.fallback,location.href).href){
+         this.src=this.dataset.fallback;
+        }else{
+         this.style.display='block';
+         this.style.height='140px';
+         this.style.objectFit='contain';
+         this.alt='Image unavailable';
+        }
+       ">
+
+      <div class="product-info">
+       <h3>${escapeHtml(p.name)}</h3>
+       <p>${escapeHtml(p.description||'')}</p>
+       <div class="product-bottom">
+        <span class="product-price">${money(Number(p.price))} / sheet</span>
+        <button class="add-cart" type="button">Add to cart</button>
+       </div>
+      </div>
+     </article>`;
+   }).join('');
   }
+
   if(!sErr&&settings){
-   document.querySelectorAll('.custom-box p').forEach(el=>{el.textContent=`Describe your idea or tell us that you'll send a reference on Instagram. Customized sheets are ${settings.custom_price} EGP each.`;});
-   if(settings.offer_active&&settings.offer_text){const banner=document.createElement('div');banner.className='notice';banner.style.textAlign='center';banner.textContent=settings.offer_text;document.querySelector('.hero .wrap').prepend(banner);}
+   document.querySelectorAll('.custom-box p').forEach(el=>{
+    el.textContent=`Describe your idea or tell us that you'll send a reference on Instagram. Customized sheets are ${settings.custom_price} EGP each.`;
+   });
+
+   if(settings.offer_active&&settings.offer_text){
+    const banner=document.createElement('div');
+    banner.className='notice';
+    banner.style.textAlign='center';
+    banner.textContent=settings.offer_text;
+    document.querySelector('.hero .wrap').prepend(banner);
+   }
   }
+
+  applyCategoryFilter();
+
+ }catch(err){
+  console.warn('Using built-in shop catalogue:',err.message);
+  applyCategoryFilter();
+ }
+}
   applyCategoryFilter();
  }catch(err){console.warn('Using built-in shop catalogue:',err.message);applyCategoryFilter();}
 }
