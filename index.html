@@ -83,7 +83,115 @@ $('cartItems').onclick=e=>{const b=e.target.closest('[data-action]');if(!b)retur
 $('checkoutButton').onclick=e=>{if(!cart.size){e.preventDefault();$('shop').scrollIntoView({behavior:'smooth'})}};
 const fulfil=$('fulfil');function updateAreaFields(){$('areasField').style.display=fulfil.value==='Delivery / meet-up'?'grid':'none'}fulfil.onchange=updateAreaFields;
 function showResult(title,message){$('resultTitle').textContent=title;$('resultIntro').textContent=message;$('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'center'})}
-$('orderForm').addEventListener('submit',async e=>{e.preventDefault();$('areaError').style.display='none';if(!cart.size){alert('Your cart is empty.');return}const areas=[...document.querySelectorAll('input[name="area"]:checked')].map(x=>x.value);if(fulfil.value==='Delivery / meet-up'&&!areas.length){$('areaError').style.display='block';return}if(!e.currentTarget.reportValidity())return;if(!db){showResult('Setup needed','The shop connection is not configured yet. Please try again later.');return}
+
+$('orderForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('areaError').style.display = 'none';
+
+  if (cart.size === 0) {
+    alert('Your cart is empty. Please add a product first.');
+    return;
+  }
+
+  const areas = [
+    ...document.querySelectorAll('input[name="area"]:checked')
+  ].map(x => x.value);
+
+  if (fulfil.value === 'Delivery / meet-up' && !areas.length) {
+    $('areaError').style.display = 'block';
+    return;
+  }
+
+  if (!e.currentTarget.reportValidity()) return;
+
+  if (!db) {
+    showResult('Setup needed', 'The shop connection is not configured.');
+    return;
+  }
+
+  // Keep a snapshot of the cart while submitting.
+  const cartSnapshot = [...cart.values()];
+
+  const items = cartSnapshot.map(i =>
+    i.id.startsWith('custom-')
+      ? {
+          type: 'custom',
+          details: i.details,
+          qty: i.qty
+        }
+      : {
+          type: 'ready',
+          slug: i.id,
+          qty: i.qty
+        }
+  );
+
+  if (!items.length || items.some(i => !i.qty || i.qty < 1)) {
+    showResult('Cart error', 'Your cart items could not be read. Please try again.');
+    return;
+  }
+
+  const val = id => $(id).value.trim();
+  const btn = e.currentTarget.querySelector('button[type="submit"]');
+
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  try {
+    const { data, error } = await db.rpc('submit_buyz_order', {
+      p_customer_name: val('customer'),
+      p_phone: val('phone'),
+      p_instagram: val('instagram'),
+      p_tiktok: val('tiktok'),
+      p_fulfilment: fulfil.value,
+      p_areas: fulfil.value === 'Delivery / meet-up' ? areas : [],
+      p_payment_method: val('payment'),
+      p_items: items,
+      p_offer_code: val('offerCode') || null
+    });
+
+    if (error) throw error;
+
+    // Do not clear the cart without a successful response.
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result || typeof result !== 'object' ||
+        !('total' in result)) {
+      throw new Error(
+        'Supabase did not return a valid order confirmation. Your cart has been kept.'
+      );
+    }
+
+    // Clear only after confirmed successful submission.
+    cart.clear();
+    renderCart();
+    e.currentTarget.reset();
+    updateAreaFields();
+    $('offerCode').value = '';
+
+    const discount = Number(result.discount_amount || 0);
+
+    showResult(
+      'Request received',
+      `Thank you! Your request reached buyZ. ${
+        discount ? `Your offer saved ${money(discount)}. ` : ''
+      }Your order is not confirmed until buyZ contacts you privately.`
+    );
+
+  } catch (err) {
+    console.error('buyZ order submission failed:', err);
+
+    showResult(
+      'Could not submit order',
+      `${err.message || 'Please try again.'} Your cart has been kept.`
+    );
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Submit order request';
+  }
+});
+
 const val=id=>$(id).value.trim(),items=[...cart.values()].map(i=>i.id.startsWith('custom-')?{type:'custom',details:i.details,qty:i.qty}:{type:'ready',slug:i.id,qty:i.qty}),btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Submitting…';
 try{const {data,error}=await db.rpc('submit_buyz_order',{p_customer_name:val('customer'),p_phone:val('phone'),p_instagram:val('instagram'),p_tiktok:val('tiktok'),p_fulfilment:fulfil.value,p_areas:fulfil.value==='Delivery / meet-up'?areas:[],p_payment_method:val('payment'),p_items:items,p_offer_code:val('offerCode')||null});if(error)throw error;const result=Array.isArray(data)?data[0]:data;cart.clear();renderCart();e.currentTarget.reset();updateAreaFields();$('offerCode').value='';const discount=Number(result?.discount_amount||0);showResult('Request received',`Thank you! Your request reached buyZ. ${discount?`Your offer saved ${money(discount)}. `:''}Your order is not confirmed until buyZ contacts you privately.`)}catch(err){console.error(err);showResult('Could not submit order',err.message||'Please try again later or contact buyZ on Instagram.')}finally{btn.disabled=false;btn.textContent='Submit order request'}});
 async function loadPublicStore(){if(!db)return;const fallback={'football':'Assets/football-design.jpg','basketball':'Assets/basketball-design.jpg','cars':'Assets/cars-design.jpg','cars-motors':'Assets/cars-design.jpg','tv':'Assets/tv-design.jpg','bridgerton':'Assets/bridgerton-design.jpg','aesthetic':'Assets/blue-aesthetic-design.jpg','funny':'Assets/funny-design.jpg','egypt':'Assets/egypt-design.jpg','gymnastics':'Assets/gymnastics-design.jpg'};
