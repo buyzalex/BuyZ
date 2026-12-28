@@ -132,11 +132,12 @@ $('orderForm').addEventListener('submit', async e => {
   }
 
   const val = id => $(id).value.trim();
-  const btn = e.currentTarget.querySelector('button[type="submit"]');
+  const form = e.currentTarget;
+const btn = form.querySelector('button[type="submit"]');
 
   btn.disabled = true;
   btn.textContent = 'Submitting…';
-
+const form = e.currentTarget;
   try {
     const { data, error } = await db.rpc('submit_buyz_order', {
       p_customer_name: val('customer'),
@@ -165,7 +166,7 @@ $('orderForm').addEventListener('submit', async e => {
     // Clear only after confirmed successful submission.
     cart.clear();
     renderCart();
-    e.currentTarget.reset();
+    form.reset();
     updateAreaFields();
     $('offerCode').value = '';
 
