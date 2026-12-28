@@ -70,6 +70,18 @@ button.secondary{background:#e7eee3;color:var(--d)}button.danger{background:#a44
 <div><label>Product name</label><input id="pName" required></div>
 <div><label>Unique slug (e.g. football)</label><input id="pSlug" required pattern="[a-z0-9-]+"></div>
 <div><label>Price (EGP)</label><input id="pPrice" type="number" min="0" required></div>
+<div><label>Product category</label>
+<select id="pCategory" required>
+<option value="Football">Football</option>
+<option value="Basketball">Basketball</option>
+<option value="Cars & Motors">Cars &amp; Motors</option>
+<option value="Movies & TV">Movies &amp; TV</option>
+<option value="Color Aesthetic">Color Aesthetic</option>
+<option value="Funny & Quotes">Funny &amp; Quotes</option>
+<option value="Sports">Sports</option>
+<option value="Others">Others</option>
+</select>
+</div>
 <div>
 <label>Upload product picture</label>
 <input id="pImageFile" type="file" accept="image/*">
@@ -243,7 +255,7 @@ $('ordersList').addEventListener('click',async e=>{
 async function loadProducts(){
   const {data,error}=await db.from('products').select('*').order('sort_order');
   if(error){$('productsList').textContent=error.message;return;}
-  $('productsList').innerHTML=data.map(p=>`<article class="product table"><div><b>${esc(p.name)}</b> · ${p.price} EGP <span class="muted">${p.active?'Active':'Hidden'}</span><br><small>${esc(p.slug)} · ${esc(p.image_url)}</small></div><div><button class="secondary" data-edit="${p.id}">Edit</button> <button class="danger" data-delete="${p.id}">Delete</button></div></article>`).join('');
+  $('productsList').innerHTML=data.map(p=>`<article class="product table"><div><b>${esc(p.name)}</b> · ${p.price} EGP <span class="muted">${p.active?'Active':'Hidden'}</span><br><small><b>Category:</b> ${esc(p.category||'Others')} · ${esc(p.slug)} · ${esc(p.image_url)}</small></div><div><button class="secondary" data-edit="${p.id}">Edit</button> <button class="danger" data-delete="${p.id}">Delete</button></div></article>`).join('');
   $('productsList')._items=data;
 }
 $('productsList').onclick=async e=>{
@@ -252,6 +264,7 @@ $('productsList').onclick=async e=>{
   const p=$('productsList')._items.find(x=>x.id===id);
   if(e.target.dataset.edit){
     $('productId').value=p.id;$('pName').value=p.name;$('pSlug').value=p.slug;$('pPrice').value=p.price;
+    $('pCategory').value=p.category||'Others';
     $('pImage').value=p.image_url;$('pImageFile').value='';showProductPreview(p.image_url);$('pDescription').value=p.description;$('pActive').checked=p.active;
     window.scrollTo(0,0);
   }else if(confirm('Delete this product?')){
@@ -272,7 +285,7 @@ $('productForm').onsubmit=async e=>{
       $('pImage').value=imageUrl;
     }
     const product={name:$('pName').value.trim(),slug:$('pSlug').value.trim(),price:Number($('pPrice').value),
-      image_url:imageUrl,description:$('pDescription').value.trim(),active:$('pActive').checked};
+      category:$('pCategory').value,image_url:imageUrl,description:$('pDescription').value.trim(),active:$('pActive').checked};
     const query=$('productId').value
       ?db.from('products').update(product).eq('id',$('productId').value)
       :db.from('products').insert(product);
