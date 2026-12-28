@@ -17,7 +17,6 @@ section{padding:68px 0}.section-head{text-align:center;max-width:700px;margin:0 
 .order{background:#f7f4e9}.order-layout{display:grid;grid-template-columns:.78fr 1.22fr;gap:30px;align-items:start}.order-copy{position:sticky;top:100px}.order-copy h2{font:bold 2.5rem Georgia,serif;color:var(--deep);margin:0 0 10px}.order-copy p{color:var(--muted)}form{background:white;border:1px solid var(--line);border-radius:22px;padding:25px;display:grid;gap:15px}.field{display:grid;gap:6px}label,.legend{font-weight:750;font-size:.91rem;color:var(--deep)}.required{color:#a44b3f}.hint{font-size:.8rem;color:var(--muted)}input,select,textarea{width:100%;padding:12px 13px;border:1px solid #d9dfd4;border-radius:10px;font:inherit;background:#fffefa;color:var(--ink)}input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:var(--green)}textarea{min-height:88px;resize:vertical}.design-row{display:grid;grid-template-columns:1fr 112px;gap:9px;align-items:center}.design-row input{min-width:0}.add-design{justify-self:start;background:var(--sage);color:var(--deep);border:1px solid var(--accent);border-radius:999px;padding:9px 14px;font-weight:750;cursor:pointer}.choice-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.choice{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fffefa;font-size:.9rem}.choice input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--green);flex:0 0 auto}.notice{padding:13px 15px;border-radius:12px;background:#f3f6ef;color:#405344;font-size:.87rem;border:1px solid var(--line)}.form-result{display:none;padding:15px;background:var(--sage);border-radius:12px;color:var(--deep);white-space:pre-wrap;overflow-wrap:anywhere}.form-result strong{display:block;margin-bottom:6px}.result-actions{display:none;gap:10px;flex-wrap:wrap}.result-actions .btn{flex:1 1 180px}.order-message{display:none;min-height:260px;font-family:ui-monospace,monospace;font-size:.82rem}.error{display:none;color:#a33e32;font-size:.86rem}.socials{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.socials a{padding:10px 15px;border:1px solid #ffffff55;border-radius:99px}footer{padding:30px 0;background:#1e3427;color:#eaf0e6}.footer-row{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.footer-row small{color:#c6d4c7}
 @media(max-width:800px){nav{display:none;position:absolute;top:74px;left:0;right:0;background:var(--paper);padding:18px 4%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.nav.open nav{display:flex}.menu{display:block}.hero-grid,.order-layout{grid-template-columns:1fr}.hero-art{max-width:620px}.grid{grid-template-columns:repeat(2,1fr)}.detail-grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}.order-copy{position:static}}
 @media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.category img{height:135px}.category div{padding:11px}.price-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.choice-list{grid-template-columns:1fr}.hero{padding:45px 0}.hero h1{font-size:3.35rem}section{padding:52px 0}form{padding:17px}.design-row{grid-template-columns:1fr 100px}}
-
 .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .product-card{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .product-card img{width:100%;height:210px;object-fit:cover;background:var(--cream);display:block}
@@ -28,9 +27,12 @@ section{padding:68px 0}.section-head{text-align:center;max-width:700px;margin:0 
 .cart-section{background:#fffdf7}.cart-panel{max-width:900px;margin:auto;background:white;border:1px solid var(--line);border-radius:20px;padding:22px}
 .cart-empty{color:var(--muted);padding:12px 0}.cart-line{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
 .cart-line strong{display:block;color:var(--deep)}.cart-line small{color:var(--muted)}.cart-controls{display:flex;align-items:center;gap:8px}.qty-btn{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--cream);cursor:pointer;font-weight:900}.remove-btn{border:0;background:transparent;color:#9b4b40;text-decoration:underline;cursor:pointer}.cart-total{display:flex;justify-content:space-between;font-weight:900;color:var(--deep);font-size:1.15rem;padding-top:16px}.custom-box{max-width:850px;margin:28px auto 0;padding:22px;background:white;border:1px solid var(--line);border-radius:18px}.custom-box textarea{width:100%;margin:10px 0}.cart-jump{display:inline-flex;align-items:center;gap:6px}
+.category-filters{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 24px}
+.category-filter{border:1px solid var(--accent);background:#fffefa;color:var(--deep);border-radius:999px;padding:9px 15px;font-weight:750;cursor:pointer}
+.category-filter.active,.category-filter:hover{background:var(--deep);color:white;border-color:var(--deep)}
+.no-products{grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);background:white;border:1px solid var(--line);border-radius:14px}
 @media(max-width:800px){.product-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-card img{height:140px}.product-info{padding:11px}.product-bottom{align-items:flex-start;flex-direction:column}.add-cart{width:100%}.cart-panel{padding:14px}.cart-line{grid-template-columns:1fr auto}.cart-line .remove-btn{grid-column:1/-1;justify-self:start}}
-
+@media(max-width:480px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-card img{height:140px}.product-info{padding:11px}.product-bottom{align-items:flex-start;flex-direction:column}.add-cart{width:100%}.cart-panel{padding:14px}.cart-line{grid-template-columns:1fr auto}.cart-line .remove-btn{grid-column:1/-1;justify-self:start}.category-filters{justify-content:flex-start}.category-filter{font-size:.82rem;padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -42,17 +44,28 @@ section{padding:68px 0}.section-head{text-align:center;max-width:700px;margin:0 
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div><div class="eyebrow">A little something for your vibe</div><h1>Peel.<br><em>Stick.</em><br>Slay.</h1><p>Discover sticker sheets inspired by the things you love — from sports and cars to shows, music, aesthetics and everyday little obsessions.</p><div class="hero-actions"><a class="btn" href="#shop">Explore collections</a><a class="btn secondary" href="#order">Order your sheet</a></div></div><div class="hero-art"><img src="Assets/blue-aesthetic-design.jpg" alt="A selection of buyZ sticker designs"></div></div></section>
 <section id="about"><div class="wrap section-head"><div class="eyebrow">Meet the brand</div><h2>Your interests. Your style. Your stickers.</h2><p>Welcome to buyZ! We're a sticker brand for people who love expressing their interests, creativity and personality. Explore different themes or bring us your own idea — there's always room for another sticker obsession.</p></div></section>
-<section id="shop" class="featured"><div class="wrap"><div class="section-head"><div class="eyebrow">Find your kind of fun</div><h2>Shop sticker sheets</h2><p>Choose the designs you like and add them to your cart. You can add as many different sheets as you want.</p></div>
+<section id="shop" class="featured"><div class="wrap"><div class="section-head"><div class="eyebrow">Find your kind of fun</div><h2>Shop sticker sheets</h2><p>Choose a category to explore products. You can add as many different sheets as you want.</p></div>
+<div class="category-filters" id="categoryFilters" aria-label="Filter products by category">
+<button type="button" class="category-filter active" data-category-filter="All">All</button>
+<button type="button" class="category-filter" data-category-filter="Football">Football</button>
+<button type="button" class="category-filter" data-category-filter="Basketball">Basketball</button>
+<button type="button" class="category-filter" data-category-filter="Cars & Motors">Cars &amp; Motors</button>
+<button type="button" class="category-filter" data-category-filter="Movies & TV">Movies &amp; TV</button>
+<button type="button" class="category-filter" data-category-filter="Color Aesthetic">Color Aesthetic</button>
+<button type="button" class="category-filter" data-category-filter="Funny & Quotes">Funny &amp; Quotes</button>
+<button type="button" class="category-filter" data-category-filter="Sports">Sports</button>
+<button type="button" class="category-filter" data-category-filter="Others">Others</button>
+</div>
 <div class="product-grid" id="productGrid">
-<article class="product-card" data-id="football" data-name="Football" data-price="100"><img src="Assets/football-design.jpg" alt="Football sticker sheet"><div class="product-info"><h3>Football</h3><p>Players, clubs and football culture.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
-<article class="product-card" data-id="basketball" data-name="Basketball" data-price="100"><img src="Assets/basketball-design.jpg" alt="Basketball sticker sheet"><div class="product-info"><h3>Basketball</h3><p>Basketball-inspired stickers and icons.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
-<article class="product-card" data-id="cars" data-name="Cars" data-price="100"><img src="Assets/cars-design.jpg" alt="Cars sticker sheet"><div class="product-info"><h3>Cars & Motors</h3><p>Cars, racing and automotive culture.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
-<article class="product-card" data-id="tv" data-name="Movies & TV" data-price="100"><img src="Assets/tv-design.jpg" alt="Movies and TV sticker sheet"><div class="product-info"><h3>Movies & TV</h3><p>Shows, films and entertainment.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
-<article class="product-card" data-id="bridgerton" data-name="Bridgerton" data-price="100"><img src="Assets/bridgerton-design.jpg" alt="Bridgerton sticker sheet"><div class="product-info"><h3>Bridgerton</h3><p>Series-inspired sticker designs.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
-<article class="product-card" data-id="aesthetic" data-name="Blue Aesthetic" data-price="100"><img src="Assets/blue-aesthetic-design.jpg" alt="Blue aesthetic sticker sheet"><div class="product-info"><h3>Blue Aesthetic</h3><p>Blue tones and aesthetic designs.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
-<article class="product-card" data-id="funny" data-name="Funny" data-price="100"><img src="Assets/funny-design.jpg" alt="Funny sticker sheet"><div class="product-info"><h3>Funny & Quotes</h3><p>Funny, relatable and expressive designs.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
-<article class="product-card" data-id="egypt" data-name="Egypt" data-price="100"><img src="Assets/egypt-design.jpg" alt="Egypt sticker sheet"><div class="product-info"><h3>Egypt</h3><p>Egyptian places, culture and identity.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
-<article class="product-card" data-id="gymnastics" data-name="Gymnastics" data-price="100"><img src="Assets/gymnastics-design.jpg" alt="Gymnastics sticker sheet"><div class="product-info"><h3>Gymnastics & More</h3><p>Sports and other interests.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="football" data-name="Football" data-price="100" data-category="Football"><img src="Assets/football-design.jpg" alt="Football sticker sheet"><div class="product-info"><h3>Football</h3><p>Players, clubs and football culture.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="basketball" data-name="Basketball" data-price="100" data-category="Basketball"><img src="Assets/basketball-design.jpg" alt="Basketball sticker sheet"><div class="product-info"><h3>Basketball</h3><p>Basketball-inspired stickers and icons.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="cars" data-name="Cars & Motors" data-price="100" data-category="Cars & Motors"><img src="Assets/cars-design.jpg" alt="Cars sticker sheet"><div class="product-info"><h3>Cars & Motors</h3><p>Cars, racing and automotive culture.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="tv" data-name="Movies & TV" data-price="100" data-category="Movies & TV"><img src="Assets/tv-design.jpg" alt="Movies and TV sticker sheet"><div class="product-info"><h3>Movies & TV</h3><p>Shows, films and entertainment, including Bridgerton.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="bridgerton" data-name="Bridgerton" data-price="100" data-category="Movies & TV"><img src="Assets/bridgerton-design.jpg" alt="Bridgerton sticker sheet"><div class="product-info"><h3>Bridgerton</h3><p>Series-inspired sticker designs.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="aesthetic" data-name="Color Aesthetic" data-price="100" data-category="Color Aesthetic"><img src="Assets/blue-aesthetic-design.jpg" alt="Color aesthetic sticker sheet"><div class="product-info"><h3>Color Aesthetic</h3><p>Color palettes and aesthetic designs.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="funny" data-name="Funny & Quotes" data-price="100" data-category="Funny & Quotes"><img src="Assets/funny-design.jpg" alt="Funny sticker sheet"><div class="product-info"><h3>Funny & Quotes</h3><p>Funny, relatable and expressive designs.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="egypt" data-name="Egyptian Designs" data-price="100" data-category="Others"><img src="Assets/egypt-design.jpg" alt="Egyptian sticker sheet"><div class="product-info"><h3>Egyptian Designs</h3><p>Egyptian places, culture and identity.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
+<article class="product-card" data-id="gymnastics" data-name="Gymnastics" data-price="100" data-category="Sports"><img src="Assets/gymnastics-design.jpg" alt="Gymnastics sticker sheet"><div class="product-info"><h3>Gymnastics & More</h3><p>Gymnastics and other sports.</p><div class="product-bottom"><span class="product-price">100 EGP / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>
 </div>
 <div class="custom-box"><div class="eyebrow">Made for your idea</div><h3 style="margin:5px 0;color:var(--deep)">Want a customized sheet?</h3><p style="color:var(--muted);margin:0">Describe your idea or tell us that you'll send a reference on Instagram. Customized sheets are 150 EGP each.</p><textarea id="customDescription" placeholder="Describe your custom sticker sheet idea..."></textarea><div class="product-bottom"><label for="customQuantity">Quantity</label><select id="customQuantity" style="max-width:120px"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><button class="add-cart" id="addCustom" type="button">Add custom sheet to cart — 150 EGP</button></div></div>
 </div></section>
@@ -78,7 +91,7 @@ section{padding:68px 0}.section-head{text-align:center;max-width:700px;margin:0 
 </form></div></section>
 <section id="contact"><div class="wrap section-head"><div class="eyebrow">Stay connected</div><h2>Find us on social</h2><p>Follow buyZ for new collections, designs and updates.</p><div class="socials" style="justify-content:center"><a class="btn" href="https://www.instagram.com/buyz_alex/" target="_blank" rel="noopener">Instagram · @buyz_alex</a><a class="btn secondary" href="https://www.tiktok.com/@buyz_alex" target="_blank" rel="noopener">TikTok · @buyz_alex</a></div></div></section>
 </main>
-<footer><div class="wrap footer-row"><div><strong>buyZ</strong><br><small>Peel. Stick. Slay.</small></div><small>© <span id="year"></span> buyZ. All rights reserved.</small></div></footer>
+<footer><div class="wrap footer-row"><div><strong>buyZ</strong><br><small>Peel. Stick. Slay.</small></div><small>©️ <span id="year"></span> buyZ. All rights reserved.</small></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
@@ -88,8 +101,30 @@ const cart = new Map();
 let preparedOrderMessage = '';
 const money = n => `${n.toLocaleString('en-US')} EGP`;
 let productCards = [...document.querySelectorAll('.product-card')];
+let activeCategory = 'All';
 function cartCount(){ return [...cart.values()].reduce((sum,item)=>sum+item.qty,0); }
 function subtotal(){ return [...cart.values()].reduce((sum,item)=>sum+item.price*item.qty,0); }
+function applyCategoryFilter(){
+ const cards=[...document.querySelectorAll('#productGrid .product-card')];
+ cards.forEach(card=>{
+  const category=card.dataset.category||'Others';
+  card.style.display=(activeCategory==='All'||category===activeCategory)?'':'none';
+ });
+ const visible=cards.filter(card=>card.style.display!=='none');
+ const oldEmpty=document.getElementById('noProductsMessage');
+ if(oldEmpty)oldEmpty.remove();
+ if(!visible.length){
+  const empty=document.createElement('p');empty.id='noProductsMessage';empty.className='no-products';
+  empty.textContent=activeCategory==='All'?'No products are available right now.':`No products in ${activeCategory} yet.`;
+  document.getElementById('productGrid').appendChild(empty);
+ }
+}
+document.getElementById('categoryFilters').addEventListener('click',event=>{
+ const button=event.target.closest('[data-category-filter]');if(!button)return;
+ activeCategory=button.dataset.categoryFilter;
+ document.querySelectorAll('[data-category-filter]').forEach(b=>b.classList.toggle('active',b===button));
+ applyCategoryFilter();
+});
 function renderCart(){
  const host=document.getElementById('cartItems');
  const items=[...cart.values()];
@@ -121,7 +156,7 @@ document.getElementById('cartItems').addEventListener('click',event=>{
 document.getElementById('checkoutButton').addEventListener('click',event=>{if(cart.size===0){event.preventDefault();document.getElementById('shop').scrollIntoView({behavior:'smooth'});}});
 const fulfil=document.getElementById('fulfil');
 function updateAreaFields(){const delivery=fulfil.value==='Delivery / meet-up';document.getElementById('areasField').style.display=delivery?'grid':'none';}
-fulfil.addEventListener('change',updateAreaFields);updateAreaFields();renderCart();
+fulfil.addEventListener('change',updateAreaFields);updateAreaFields();renderCart();applyCategoryFilter();
 const form=document.getElementById('orderForm');
 const resultBox=document.getElementById('result');
 function showResult(title,message){document.getElementById('resultTitle').textContent=title;document.getElementById('resultIntro').textContent=message;resultBox.style.display='block';resultBox.scrollIntoView({behavior:'smooth',block:'center'});}
@@ -146,12 +181,13 @@ form.addEventListener('submit',async event=>{
 async function loadPublicStore(){
  if(!window.buyzSupabase)return;
  try{
-  const [{data:products,error:pErr},{data:settings,error:sErr}]=await Promise.all([window.buyzSupabase.from('products').select('slug,name,description,price,image_url,active,sort_order').eq('active',true).order('sort_order'),window.buyzSupabase.from('store_settings').select('delivery_fee,ready_price,custom_price,preparation_text,announcement,offer_text,offer_active').eq('id',1).single()]);
+  const [{data:products,error:pErr},{data:settings,error:sErr}]=await Promise.all([window.buyzSupabase.from('products').select('slug,name,description,price,image_url,active,sort_order,category').eq('active',true).order('sort_order'),window.buyzSupabase.from('store_settings').select('delivery_fee,ready_price,custom_price,preparation_text,announcement,offer_text,offer_active').eq('id',1).single()]);
   if(pErr)throw pErr;
-  if(products&&products.length){document.getElementById('productGrid').innerHTML=products.map(p=>`<article class="product-card" data-id="${escapeHtml(p.slug)}" data-name="${escapeHtml(p.name)}" data-price="${Number(p.price)}"><img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)} sticker sheet" onerror="this.style.display='none'"><div class="product-info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||'')}</p><div class="product-bottom"><span class="product-price">${money(Number(p.price))} / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>`).join('');}
+  if(products&&products.length){document.getElementById('productGrid').innerHTML=products.map(p=>`<article class="product-card" data-id="${escapeHtml(p.slug)}" data-name="${escapeHtml(p.name)}" data-price="${Number(p.price)}" data-category="${escapeHtml(p.category||'Others')}"><img src="${escapeHtml(p.image_url||'')}" alt="${escapeHtml(p.name)} sticker sheet" onerror="this.style.display='none'"><div class="product-info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||'')}</p><div class="product-bottom"><span class="product-price">${money(Number(p.price))} / sheet</span><button class="add-cart" type="button">Add to cart</button></div></div></article>`).join('');}
   if(!sErr&&settings){document.querySelectorAll('.custom-box p').forEach(el=>{el.textContent=`Describe your idea or tell us that you'll send a reference on Instagram. Customized sheets are ${settings.custom_price} EGP each.`});if(settings.offer_active&&settings.offer_text){const banner=document.createElement('div');banner.className='notice';banner.style.textAlign='center';banner.textContent=settings.offer_text;document.querySelector('.hero .wrap').prepend(banner);}}
   productCards=[...document.querySelectorAll('.product-card')];
- }catch(err){console.warn('Using built-in shop catalogue:',err.message);}
+  applyCategoryFilter();
+ }catch(err){console.warn('Using built-in shop catalogue:',err.message);applyCategoryFilter();}
 }
 loadPublicStore();
 </script></body>
