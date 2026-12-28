@@ -337,8 +337,13 @@ async function loadPublicStore(){
  }
 }
   applyCategoryFilter();
- }catch(err){console.warn('Using built-in shop catalogue:',err.message);applyCategoryFilter();}
+
+ }catch(err){
+  console.warn('Using built-in shop catalogue:',err.message);
+  applyCategoryFilter();
+ }
 }
+
 loadPublicStore();
 </script>
 </body>
