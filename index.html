@@ -137,7 +137,6 @@ const btn = form.querySelector('button[type="submit"]');
 
   btn.disabled = true;
   btn.textContent = 'Submitting…';
-const form = e.currentTarget;
   try {
     const { data, error } = await db.rpc('submit_buyz_order', {
       p_customer_name: val('customer'),
@@ -176,7 +175,7 @@ const form = e.currentTarget;
       'Request received',
       `Thank you! Your request reached buyZ. ${
         discount ? `Your offer saved ${money(discount)}. ` : ''
-      }Your order is not confirmed until buyZ contacts you privately.`
+});   }Your order is not confirmed until buyZ contacts you privately.`
     );
 
   } catch (err) {
@@ -193,8 +192,6 @@ const form = e.currentTarget;
   }
 });
 
-const val=id=>$(id).value.trim(),items=[...cart.values()].map(i=>i.id.startsWith('custom-')?{type:'custom',details:i.details,qty:i.qty}:{type:'ready',slug:i.id,qty:i.qty}),btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Submitting…';
-try{const {data,error}=await db.rpc('submit_buyz_order',{p_customer_name:val('customer'),p_phone:val('phone'),p_instagram:val('instagram'),p_tiktok:val('tiktok'),p_fulfilment:fulfil.value,p_areas:fulfil.value==='Delivery / meet-up'?areas:[],p_payment_method:val('payment'),p_items:items,p_offer_code:val('offerCode')||null});if(error)throw error;const result=Array.isArray(data)?data[0]:data;cart.clear();renderCart();e.currentTarget.reset();updateAreaFields();$('offerCode').value='';const discount=Number(result?.discount_amount||0);showResult('Request received',`Thank you! Your request reached buyZ. ${discount?`Your offer saved ${money(discount)}. `:''}Your order is not confirmed until buyZ contacts you privately.`)}catch(err){console.error(err);showResult('Could not submit order',err.message||'Please try again later or contact buyZ on Instagram.')}finally{btn.disabled=false;btn.textContent='Submit order request'}});
 async function loadPublicStore(){if(!db)return;const fallback={'football':'Assets/football-design.jpg','basketball':'Assets/basketball-design.jpg','cars':'Assets/cars-design.jpg','cars-motors':'Assets/cars-design.jpg','tv':'Assets/tv-design.jpg','bridgerton':'Assets/bridgerton-design.jpg','aesthetic':'Assets/blue-aesthetic-design.jpg','funny':'Assets/funny-design.jpg','egypt':'Assets/egypt-design.jpg','gymnastics':'Assets/gymnastics-design.jpg'};
 try{const [pr,sr]=await Promise.all([db.from('products').select('slug,name,description,price,image_url,active,sort_order,category,is_best_seller,created_at').eq('active',true).order('sort_order'),db.from('store_settings').select('delivery_fee,ready_price,custom_price,preparation_text,announcement,announcement_active,offer_text,offer_active').eq('id',1).single()]);if(pr.error)throw pr.error;
 productsCache=(pr.data||[]).map(p=>{let url=String(p.image_url||'');if(url&&!/^https?:\/\//i.test(url))url=db.storage.from('buyz-products').getPublicUrl(url).data.publicUrl;p.image_url=url||fallback[String(p.slug).toLowerCase()]||'';return p});
