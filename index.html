@@ -21,6 +21,24 @@ section{padding:68px 0}.section-head{text-align:center;max-width:700px;margin:0 
 .cart-section{background:#fffdf7}.cart-panel{max-width:900px;margin:auto;background:white;border:1px solid var(--line);border-radius:20px;padding:22px}.cart-empty{color:var(--muted);padding:12px 0}.cart-line{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.cart-line strong{display:block;color:var(--deep)}.cart-line small{color:var(--muted)}.cart-controls{display:flex;align-items:center;gap:8px}.qty-btn{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--cream);cursor:pointer;font-weight:900}.remove-btn{border:0;background:transparent;color:#9b4b40;text-decoration:underline;cursor:pointer}.cart-total{display:flex;justify-content:space-between;font-weight:900;color:var(--deep);font-size:1.15rem;padding-top:16px}.custom-box{max-width:850px;margin:28px auto 0;padding:22px;background:white;border:1px solid var(--line);border-radius:18px}.custom-box textarea{width:100%;margin:10px 0}.category-filters{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 24px}.category-filter{border:1px solid var(--accent);background:#fffefa;color:var(--deep);border-radius:999px;padding:9px 15px;font-weight:750;cursor:pointer}.category-filter.active,.category-filter:hover{background:var(--deep);color:white;border-color:var(--deep)}.no-products{grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);background:white;border:1px solid var(--line);border-radius:14px}
 .shop-search{max-width:550px;margin:0 auto 22px}.shop-search input{width:100%;padding:15px 18px;border:1.5px solid var(--accent);border-radius:999px;background:white;font-size:1rem;box-shadow:0 4px 15px #243d2e0a}.shop-search input:focus{outline:2px solid var(--green);border-color:var(--green)}
 @media(max-width:800px){.product-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-card img{height:140px}.product-info{padding:11px}.product-bottom{align-items:flex-start;flex-direction:column}.add-cart{width:100%}.cart-panel{padding:14px}.cart-line{grid-template-columns:1fr auto}.cart-line .remove-btn{grid-column:1/-1;justify-self:start}.category-filters{justify-content:flex-start}.category-filter{font-size:.82rem;padding:8px 12px}}
+
+/* Product image preview */
+.product-card img{cursor:zoom-in}
+.product-preview{position:fixed;inset:0;z-index:1000;background:rgba(20,32,24,.88);display:none;place-items:center;padding:18px}
+.product-preview.open{display:grid}
+.preview-panel{position:relative;width:min(900px,96vw);max-height:94vh;overflow:auto;background:var(--paper);border-radius:20px;padding:18px;box-shadow:0 20px 70px #0008}
+.preview-close{position:absolute;right:12px;top:12px;z-index:3;width:42px;height:42px;border:0;border-radius:50%;background:var(--deep);color:white;font-size:1.5rem;cursor:pointer}
+.preview-image-wrap{position:relative;display:grid;place-items:center;background:#f0eee5;border-radius:14px;overflow:hidden;min-height:220px}
+.preview-image{display:block;max-width:100%;width:auto;height:auto;max-height:72vh;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.preview-watermark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.preview-watermark span{font-size:clamp(2.4rem,9vw,6rem);font-weight:950;letter-spacing:5px;color:rgba(255,255,255,.34);text-shadow:0 2px 8px rgba(0,0,0,.28);transform:rotate(-24deg);user-select:none}
+.preview-details{padding:15px 3px 2px;display:grid;gap:8px}
+.preview-details h3{margin:0;color:var(--deep);font-size:1.35rem}
+.preview-details p{margin:0;color:var(--muted)}
+.preview-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.preview-price{font-weight:900;color:var(--green)}
+@media(max-width:480px){.product-preview{padding:8px}.preview-panel{padding:12px;border-radius:15px}.preview-image{max-height:65vh}.preview-close{right:8px;top:8px}}
+
 </style>
 </head>
 <body>
@@ -69,6 +87,25 @@ section{padding:68px 0}.section-head{text-align:center;max-width:700px;margin:0 
 <div class="form-result" id="result" aria-live="polite"><strong id="resultTitle">Order status</strong><span id="resultIntro">Your request will be submitted directly to buyZ.</span></div>
 </form></div></section>
 <section id="contact"><div class="wrap section-head"><div class="eyebrow">Stay connected</div><h2>Find us on social</h2><p>Follow buyZ for new collections, designs and updates.</p><div class="socials" style="justify-content:center"><a class="btn" href="https://www.instagram.com/buyz_alex/" target="_blank" rel="noopener">Instagram · @buyz_alex</a><a class="btn secondary" href="https://www.tiktok.com/@buyz_alex" target="_blank" rel="noopener">TikTok · @buyz_alex</a></div></div></section>
+
+<div class="product-preview" id="productPreview" aria-hidden="true">
+ <div class="preview-panel" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+  <button class="preview-close" id="previewClose" type="button" aria-label="Close preview">×</button>
+  <div class="preview-image-wrap">
+   <img class="preview-image" id="previewImage" alt="">
+   <div class="preview-watermark" aria-hidden="true"><span>buyZ</span></div>
+  </div>
+  <div class="preview-details">
+   <h3 id="previewTitle"></h3>
+   <p id="previewDescription"></p>
+   <div class="preview-actions">
+    <span class="preview-price" id="previewPrice"></span>
+    <button class="add-cart" id="previewAddCart" type="button">Add to cart</button>
+   </div>
+  </div>
+ </div>
+</div>
+
 </main>
 <footer><div class="wrap footer-row"><div><strong>buyZ</strong><br><small>Peel. Stick. Slay.</small></div><small>©️ <span id="year"></span> buyZ. All rights reserved.</small></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -125,6 +162,37 @@ document.getElementById('productGrid').addEventListener('click',event=>{
  const id=card.dataset.id;const item=cart.get(id)||{id,name:card.dataset.name,price:Number(card.dataset.price),qty:0};item.qty++;cart.set(id,item);
  renderCart();const old=btn.textContent;btn.textContent='Added ✓';setTimeout(()=>btn.textContent=old,900);
 });
+
+let previewCard=null;
+const preview=document.getElementById('productPreview');
+function closeProductPreview(){preview.classList.remove('open');preview.setAttribute('aria-hidden','true');previewCard=null;}
+document.getElementById('productGrid').addEventListener('click',event=>{
+ const image=event.target.closest('.product-card img');
+ if(!image)return;
+ const card=image.closest('.product-card');if(!card)return;
+ previewCard=card;
+ document.getElementById('previewImage').src=image.currentSrc||image.src;
+ document.getElementById('previewImage').alt=image.alt||card.dataset.name||'Sticker sheet preview';
+ document.getElementById('previewTitle').textContent=card.dataset.name||'Sticker sheet';
+ document.getElementById('previewDescription').textContent=card.querySelector('.product-info p')?.textContent||'';
+ document.getElementById('previewPrice').textContent=`${money(Number(card.dataset.price))} / sheet`;
+ preview.classList.add('open');preview.setAttribute('aria-hidden','false');
+ document.getElementById('previewClose').focus();
+});
+document.getElementById('previewClose').addEventListener('click',closeProductPreview);
+preview.addEventListener('click',event=>{if(event.target===preview)closeProductPreview();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&preview.classList.contains('open'))closeProductPreview();});
+document.getElementById('previewAddCart').addEventListener('click',()=>{
+ if(!previewCard)return;
+ const id=previewCard.dataset.id;
+ const item=cart.get(id)||{id,name:previewCard.dataset.name,price:Number(previewCard.dataset.price),qty:0};
+ item.qty++;cart.set(id,item);renderCart();
+ const button=document.getElementById('previewAddCart');
+ button.textContent='Added ✓';setTimeout(()=>{button.textContent='Add to cart';},900);
+});
+/* Discourage casual copying of displayed product images; this cannot prevent screenshots. */
+document.addEventListener('contextmenu',event=>{if(event.target.closest('.product-card img,.preview-image'))event.preventDefault();});
+document.addEventListener('dragstart',event=>{if(event.target.matches('.product-card img,.preview-image'))event.preventDefault();});
 document.getElementById('addCustom').addEventListener('click',()=>{
  const field=document.getElementById('customDescription'),details=field.value.trim();
  if(!details){field.focus();field.setCustomValidity('Please describe your custom sheet idea.');field.reportValidity();field.setCustomValidity('');return;}
