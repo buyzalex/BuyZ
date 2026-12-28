@@ -172,11 +172,11 @@ const btn = form.querySelector('button[type="submit"]');
     const discount = Number(result.discount_amount || 0);
 
     showResult(
-      'Request received',
-      `Thank you! Your request reached buyZ. ${
-        discount ? `Your offer saved ${money(discount)}. ` : ''
-});   }Your order is not confirmed until buyZ contacts you privately.`
-    );
+  'Request received',
+  `Thank you! Your request reached buyZ. ${
+    discount ? `Your offer saved ${money(discount)}. ` : ''
+  }Your order is not confirmed until buyZ contacts you privately.`
+);
 
   } catch (err) {
     console.error('buyZ order submission failed:', err);
