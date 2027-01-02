@@ -894,58 +894,92 @@
 			};
 			$("cancelProduct").onclick = resetProduct;
 			$("productsBody").onclick = async (e) => {
-				const edit = e.target.closest("[data-edit-product]"),
-					toggle = e.target.closest("[data-toggle-product]");
-				if (edit) {
-					const p = products.find(
-						(x) => x.slug === edit.dataset.editProduct
-					);
-					if (!p) return;
-					$("prodId").value = p.slug;
-					$("prodName").value = p.name || "";
-					$("prodSlug").value = p.slug || "";
-					$("prodCategory").value = p.category || "Others";
-					$("prodPrice").value = p.price ?? 100;
-					$("prodOriginal").value = p.original_price ?? "";
-					$("prodDiscount").value = p.discounted_price ?? "";
-					$("prodSort").value = p.sort_order ?? 0;
-					$("prodKeywords").value = p.search_keywords || "";
-					$("prodDescription").value = p.description || "";
-					$("prodActive").checked = !!p.active;
-					$("prodBest").checked = !!p.is_best_seller;
-					$("currentImage").textContent = p.image_url || "";
-					if (p.image_url) {
-						$("imagePreview").src = p.image_url;
-						$("imagePreview").classList.remove("hidden");
-					} else $("imagePreview").classList.add("hidden");
-					$("editorTitle").textContent = "Edit product";
-					$("productEditor").classList.remove("hidden");
-					$("productEditor").scrollIntoView({ behavior: "smooth" });
-				}
-				if (toggle) {
-					const p = products.find(
-						(x) => x.slug === toggle.dataset.toggleProduct
-					);
-					if (!p) return;
-					toggle.disabled = true;
-					const { error } = await db
-						.from("products")
-						.update({ active: !p.active })
-						.eq("slug", p.slug);
-					toggle.disabled = false;
-					if (error)
-						msg(
-							"Could not update visibility: " + error.message,
-							true
-						);
-					else {
-						await loadProducts();
-						msg(
-							"Product visibility updated. Refresh the shop to see it."
-						);
-					}
-				}
-			};
+    const edit = e.target.closest("[data-edit-product]");
+    const toggle = e.target.closest("[data-toggle-product]");
+    const remove = e.target.closest("[data-delete-product]");
+
+    if (edit) {
+        const p = products.find(
+            (x) => x.slug === edit.dataset.editProduct
+        );
+        if (!p) return;
+
+        $("prodId").value = p.slug;
+        $("prodName").value = p.name || "";
+        $("prodSlug").value = p.slug || "";
+        $("prodCategory").value = p.category || "Others";
+        $("prodPrice").value = p.price ?? 100;
+        $("prodOriginal").value = p.original_price ?? "";
+        $("prodDiscount").value = p.discounted_price ?? "";
+        $("prodSort").value = p.sort_order ?? 0;
+        $("prodKeywords").value = p.search_keywords || "";
+        $("prodDescription").value = p.description || "";
+        $("prodActive").checked = !!p.active;
+        $("prodBest").checked = !!p.is_best_seller;
+        $("currentImage").textContent = p.image_url || "";
+
+        if (p.image_url) {
+            $("imagePreview").src = p.image_url;
+            $("imagePreview").classList.remove("hidden");
+        } else {
+            $("imagePreview").classList.add("hidden");
+        }
+
+        $("editorTitle").textContent = "Edit product";
+        $("productEditor").classList.remove("hidden");
+        $("productEditor").scrollIntoView({ behavior: "smooth" });
+    }
+
+    if (toggle) {
+        const p = products.find(
+            (x) => x.slug === toggle.dataset.toggleProduct
+        );
+        if (!p) return;
+
+        toggle.disabled = true;
+
+        const { error } = await db
+            .from("products")
+            .update({ active: !p.active })
+            .eq("slug", p.slug);
+
+        toggle.disabled = false;
+
+        if (error) {
+            msg("Could not update visibility: " + error.message, true);
+        } else {
+            await loadProducts();
+            msg("Product visibility updated. Refresh the shop to see it.");
+        }
+    }
+
+    if (remove) {
+        const p = products.find(
+            (x) => x.slug === remove.dataset.deleteProduct
+        );
+        if (!p) return;
+
+        if (!confirm(`Permanently delete "${p.name}"? This cannot be undone.`))
+            return;
+
+        remove.disabled = true;
+
+        try {
+            const { error } = await db
+                .from("products")
+                .delete()
+                .eq("slug", p.slug);
+
+            if (error) throw error;
+
+            await loadProducts();
+            msg(`"${p.name}" was deleted.`);
+        } catch (err) {
+            msg("Could not delete product: " + err.message, true);
+            remove.disabled = false;
+        }
+    }
+};
 			$("productForm").onsubmit = async (e) => {
 				e.preventDefault();
 				const slugOld = $("prodId").value;
