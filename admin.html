@@ -856,37 +856,27 @@
 				renderProducts();
 			}
 			function renderProducts() {
-				$("productsBody").innerHTML =
-					products
-						.map(
-							(p) =>
-								`<tr><td><strong>${esc(
-									p.name
-								)}</strong><br><small>${esc(
-									p.slug
-								)}</small></td><td>${esc(p.category)}</td><td>${
-									p.discounted_price != null &&
-									Number(p.discounted_price) <
-										Number(p.original_price ?? p.price)
-										? `<s>${money(
-												p.original_price ?? p.price
-										  )}</s> <strong>${money(
-												p.discounted_price
-										  )}</strong>`
-										: money(p.price)
-								}</td><td><span class="pill">${
-									p.active ? "Active" : "Hidden"
-								}</span></td><td><div class="actions"><button class="secondary" data-edit-product="${esc(
-									p.slug
-								)}">Edit</button><button class="${
-									p.active ? "danger" : "secondary"
-								}" data-toggle-product="${esc(p.slug)}">${
-									p.active ? "Hide" : "Show"
-								}</button></div></td></tr>`
-						)
-						.join("") ||
-					'<tr><td colspan="5">No products found.</td></tr>';
-			}
+    $("productsBody").innerHTML =
+        products
+            .map(
+                (p) =>
+                    `<tr><td><strong>${esc(p.name)}</strong><br><small>${esc(p.slug)}</small></td><td>${esc(p.category)}</td><td>${
+                        p.discounted_price != null &&
+                        Number(p.discounted_price) <
+                            Number(p.original_price ?? p.price)
+                            ? `<s>${money(p.original_price ?? p.price)}</s> <strong>${money(p.discounted_price)}</strong>`
+                            : money(p.price)
+                    }</td><td><span class="pill">${
+                        p.active ? "Active" : "Hidden"
+                    }</span></td><td><div class="actions">
+                    <button class="secondary" data-edit-product="${esc(p.slug)}">Edit</button>
+                    <button class="${p.active ? "danger" : "secondary"}" data-toggle-product="${esc(p.slug)}">${p.active ? "Hide" : "Show"}</button>
+                    <button class="danger" data-delete-product="${esc(p.slug)}">Delete</button>
+                    </div></td></tr>`
+            )
+            .join("") ||
+        '<tr><td colspan="5">No products found.</td></tr>';
+}
 			function resetProduct() {
 				$("productForm").reset();
 				$("prodId").value = "";
